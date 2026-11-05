@@ -29,11 +29,11 @@ The test cases cover:
 ## Source Control Management
 Git is used to maintain project history and stable baselines.
 
-- `master`: Stable project branch
-- `feature/final-validation`: Branch for final validation and documentation changes
-- `v1.0`: Tagged baseline containing synchronization, recovery, and performance tests
+- master: Stable project branch
+- feature/final-validation: Branch for final validation and documentation changes
+- v1.0: Tagged baseline containing synchronization, recovery, and performance tests
 
-Changes are developed and verified on a feature branch before being proposed for integration into `master` through a pull request.
+Changes are developed and verified on a feature branch before being proposed for integration into master through a pull request.
 
 ## Recovery and Risk Mitigation
 Git commit history allows earlier versions to be inspected and restored. Tagged baselines identify known tested versions, while feature branches isolate changes from the stable branch.
