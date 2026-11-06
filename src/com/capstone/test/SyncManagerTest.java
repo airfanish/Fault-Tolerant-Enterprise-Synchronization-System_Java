@@ -167,6 +167,57 @@ public class SyncManagerTest {
 			System.out.println("PASS: Simultaneous outage prevented.");
 		}
 
+
+        // Duplicate queued-update recovery test
+        // Use separate services to isolate this test
+        OutlookService queueOutlookService = new OutlookService();
+        DynamicsService queueDynamicsService = new DynamicsService();
+        SyncManager queueSyncManager =
+                new SyncManager(queueOutlookService, queueDynamicsService);
+
+        WorkItem queuedItem =
+                new WorkItem("WI-002", "TH-001", "Invoice Discrepancy");
+
+        queueOutlookService.addWorkItem(queuedItem);
+
+        // Simulate Dynamics outage
+        queueSyncManager.setServiceAvailability(queueDynamicsService, false);
+
+        // Queue the same work item twice
+        queueSyncManager.synchronizeUpdate(queuedItem, queueOutlookService);
+        queueSyncManager.synchronizeUpdate(queuedItem, queueOutlookService);
+
+        if (queueSyncManager.getPendingUpdateCount() == 2) {
+            System.out.println("PASS: Two updates queued during outage.");
+        } else {
+            System.out.println("FAIL: Expected two queued updates.");
+        }
+
+        // Restore Dynamics and process pending updates
+        queueSyncManager.setServiceAvailability(queueDynamicsService, true);
+
+        if (queueSyncManager.getPendingUpdateCount() == 0) {
+            System.out.println("PASS: Duplicate queued updates processed after recovery.");
+        } else {
+            System.out.println("FAIL: Pending updates remain after recovery.");
+        }
+
+        // Verify only one work item exists in Dynamics
+        int recoveredDuplicateCount = 0;
+
+        for (WorkItem item : queueDynamicsService.getAllWorkItems()) {
+            if (item.getWorkItemId().equals("WI-002")) {
+                recoveredDuplicateCount++;
+            }
+        }
+
+        if (recoveredDuplicateCount == 1) {
+            System.out.println("PASS: No duplicate work items after queued recovery.");
+        } else {
+            System.out.println("FAIL: Duplicate work items found after recovery.");
+        }
+
+		
 		// Performance workload test - 10 work items
 		// Use separate services to isolate this test
 		OutlookService performOutlookService = new OutlookService();
